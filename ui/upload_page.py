@@ -39,6 +39,8 @@ def render_upload_page():
         st.session_state["employees_df"] = employees_df
         st.subheader("Employee Master Preview")
         st.dataframe(employees_df, use_container_width=True)
+        with st.expander("Detected Column Names in Employee Master"):
+            st.write(list(employees_df.columns))
 
     if utilization_file:
         utilization_df = load_excel(utilization_file)

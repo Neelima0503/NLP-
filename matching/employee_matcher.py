@@ -6,6 +6,7 @@ from nlp.tfidf_similarity import calculate_tfidf_similarity
 from scoring.experience_score import calculate_experience_score
 from scoring.level_score import calculate_level_score
 from scoring.final_score import calculate_final_score
+from utils.file_loader import get_column_value
 
 
 def match_jobs_for_employee(
@@ -21,34 +22,50 @@ def match_jobs_for_employee(
 
     employee = employee.iloc[0]
 
-    emp_primary_skills = normalize_skills(employee.get("Primary Skill", ""), dynamic_vocab)
-    emp_secondary_skills = normalize_skills(employee.get("Secondary Skill", ""), dynamic_vocab)
+    emp_primary_skills = normalize_skills(
+        get_column_value(employee, "Primary Skill", "Primary Skills"),
+        dynamic_vocab
+    )
+
+    emp_secondary_skills = normalize_skills(
+        get_column_value(employee, "Secondary Skill", "Secondary Skills", "Skill Category"),
+        dynamic_vocab
+    )
 
     emp_all_skills = emp_primary_skills + emp_secondary_skills
-    emp_skill_text = skills_to_text(emp_all_skills)
 
     results = []
 
     for _, job in openings_df.iterrows():
-        job_primary_skills = normalize_skills(job.get("Primary Skill", ""), dynamic_vocab)
-        job_secondary_skills = normalize_skills(job.get("Secondary Skill", ""), dynamic_vocab)
+        job_primary_skills = normalize_skills(
+            job.get("Primary Skill", ""),
+            dynamic_vocab
+        )
+
+        job_secondary_skills = normalize_skills(
+            job.get("Secondary Skill", ""),
+            dynamic_vocab
+        )
 
         job_all_skills = job_primary_skills + job_secondary_skills
-        job_skill_text = skills_to_text(job_all_skills)
+
+        # Skip jobs with no skill requirements — scoring them would be meaningless
+        if not job_all_skills:
+            continue
 
         primary_score = calculate_exact_skill_match(
             job_primary_skills,
-            emp_primary_skills
+            emp_all_skills
         )
 
         secondary_score = calculate_exact_skill_match(
             job_secondary_skills,
-            emp_secondary_skills
+            emp_all_skills
         )
 
         tfidf_score = calculate_tfidf_similarity(
-            job_skill_text,
-            emp_skill_text
+            skills_to_text(job_all_skills),
+            skills_to_text(emp_all_skills)
         )
 
         experience_score = calculate_experience_score(
@@ -77,7 +94,12 @@ def match_jobs_for_employee(
             "Level": job.get("Level", ""),
             "Business Function": job.get("Business Function Name", ""),
             "Hiring Manager": job.get("Hiring Manager", ""),
-            "Dept Name": job.get("Department Name", "")
+            "Dept Name": job.get("Department Name", ""),
+            "Primary Skill Score": primary_score,
+            "Secondary Skill Score": secondary_score,
+            "TF-IDF Score": tfidf_score,
+            "Experience Score": experience_score,
+            "Level Score": level_score
         })
 
     result_df = pd.DataFrame(results)

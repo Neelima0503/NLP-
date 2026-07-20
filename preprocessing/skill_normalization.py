@@ -9,14 +9,20 @@ def build_dynamic_skill_vocabulary(employees_df, openings_df):
 
     possible_skill_columns = [
         "Primary Skill",
+        "Primary Skills",
         "Secondary Skill",
-        "Skill Category"
+        "Secondary Skills",
+        "Skill Category",
+        "Skills",
     ]
 
     for df in [employees_df, openings_df]:
-        for col in possible_skill_columns:
-            if col in df.columns:
-                for value in df[col].dropna():
+        # Use case-insensitive column matching
+        col_map = {c.strip().lower(): c for c in df.columns}
+        for col_name in possible_skill_columns:
+            actual_col = col_map.get(col_name.strip().lower())
+            if actual_col:
+                for value in df[actual_col].dropna():
                     skills = skill_tokenize(value)
                     for skill in skills:
                         skill_set.add(skill.lower().strip())
