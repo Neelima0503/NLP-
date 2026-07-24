@@ -1,5 +1,28 @@
-.venv/
-venv/
+# Python
 __pycache__/
 *.pyc
-debug.log 
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.env/
+
+# Environment variables
+.env
+
+# Streamlit cache/logs
+.streamlit/secrets.toml
+debug.log
+
+# OS/editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Data files
+*.xlsx
+*.xls
+*.csv
+
+.graphifyignore

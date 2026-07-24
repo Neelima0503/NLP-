@@ -8,7 +8,22 @@ def render_eligible_resources_page():
         st.warning("Please upload Utilization file first.")
         return
 
+    eligible_df = st.session_state["eligible_df"]
+
+    if eligible_df.empty:
+        st.info("No eligible resources found based on utilization rules.")
+        return
+
     st.dataframe(
-        st.session_state["eligible_df"],
-        use_container_width=True
+        eligible_df,
+        use_container_width=True,
+    )
+
+    csv = eligible_df.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        "Download Eligible Resources CSV",
+        data=csv,
+        file_name="eligible_resources.csv",
+        mime="text/csv",
     )
